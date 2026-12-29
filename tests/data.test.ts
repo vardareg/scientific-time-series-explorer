@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cities, csv, days, formatDate, mean, metadata, monthly, months, periodRows, rangeLabel, rolling, shortcuts } from '../src/lib/data.ts'
+import { cities, csv, days, formatDate, mean, metadata, monthly, months, periodRows, rangeLabel, rolling, shortcuts, validateCustomRange, rangeDescription, sameRange } from '../src/lib/data.ts'
 
 test('2025 is continuous and only documented observations are missing', () => {
   assert.equal(days.length, 365)
@@ -33,4 +33,37 @@ test('studio observations and the exported values agree', () => {
   assert.equal(lines.length, 93)
   assert.equal(lines[1], '2025-06-01,27.6,16.3')
   assert.deepEqual(lines.filter(l => l.endsWith(',')).map(l => l.slice(0, 10)), metadata.knownGaps.van)
+})
+
+test('custom inclusive ranges span months or one day and preserve gaps', () => {
+  const range = { start: '2025-01-01', end: '2025-02-14' }
+  const rows = periodRows(range)
+  assert.equal(rows.length, 45)
+  assert.equal(rows[0].date, range.start)
+  assert.equal(rows.at(-1)?.date, range.end)
+  assert.equal(rangeDescription(range), 'Custom · 1 Jan – 14 Feb 2025')
+  assert.deepEqual(rows.filter(row => row.temperaturesC.erzurum === null).map(row => row.date), metadata.knownGaps.erzurum)
+  const values = rolling(rows.map(row => row.temperaturesC.erzurum), 7)
+  assert.equal(values[17], null)
+  assert.ok(Number.isFinite(values[18]))
+  const single = { start: '2025-01-10', end: '2025-01-10' }
+  assert.equal(periodRows(single).length, 1)
+  assert.equal(rangeDescription(single), 'Custom · 10 Jan 2025')
+  assert.equal(periodRows({ start: '2025-02-28', end: '2025-03-02' }).length, 3)
+  assert.ok(sameRange(range, { ...range }))
+  assert.ok(!sameRange('January', { start: '2025-01-01', end: '2025-01-31' }))
+})
+
+test('custom range validation rejects missing, reversed and invalid calendar dates', () => {
+  const invalid = [
+    { start: '', end: '2025-02-14' },
+    { start: '2024-12-31', end: '2025-01-01' },
+    { start: '2025-02-30', end: '2025-03-02' },
+    { start: '2025-02-14', end: '2025-01-01' },
+  ]
+  for (const range of invalid) {
+    assert.ok(validateCustomRange(range))
+    assert.throws(() => periodRows(range), RangeError)
+  }
+  assert.equal(validateCustomRange({ start: '2025-12-31', end: '2025-12-31' }), null)
 })

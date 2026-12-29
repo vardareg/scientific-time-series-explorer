@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Moon as IconMoon, Sun } from 'lucide-react'
-import { type City, type Period, periodRows } from './lib/data'
+import { type City, type DateRange, periodRows } from './lib/data'
 import { PageTitle } from './components/PageTitle'
 import { CityBrowser, Toolbar, type Pair } from './components/Controls'
 import ComparisonChart, { DifferenceChart } from './components/ComparisonChart'
@@ -44,7 +44,7 @@ function Header({ active }: { active: string }) {
 export function App() {
   const [path, setPath] = useState(route)
   const [pair, setPair] = useState<Pair>([null, null])
-  const [period, setPeriod] = useState<Period>('Full year')
+  const [period, setPeriod] = useState<DateRange>('Full year')
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [rollingWindow, setRollingWindow] = useState(0)
   const [a, b] = pair
@@ -76,7 +76,7 @@ export function App() {
       setRollingWindow(0)
     }
   }
-  function changePeriod(next: Period) {
+  function changePeriod(next: DateRange) {
     const nextRows = periodRows(next)
     setPeriod(next)
     setSelectedDate(date => nextRows.some(row => row.date === date) ? date : null)

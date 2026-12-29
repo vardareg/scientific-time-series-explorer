@@ -26,7 +26,7 @@ Open the local URL printed by Vite. The repository includes the dataset, so you 
 | **Cities** | Review each city's annual range, monthly trend, and data coverage. Start a comparison from any city profile. |
 | **About** | Inspect the simulation parameters and the dates of missing readings for each city. |
 
-The dataset covers a single calendar year: **Winter (Jan–Feb)** selects January and February, with December available separately.
+In **Date range**, enter any start and end date within 2025 to apply a custom inclusive range, or select a month, season or the full year. Changes remain pending until **Apply dates**; **Cancel** leaves the previous range. The dataset covers a single calendar year: **Winter (Jan–Feb)** selects January and February, with December available separately.
 
 ### Example — how a gap affects a rolling average
 

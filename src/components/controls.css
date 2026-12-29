@@ -133,3 +133,22 @@
 @media (max-width: 365px) {
   .date-grid, .date-grid.seasons { grid-template-columns: repeat(2, 1fr); }
 }
+
+.custom-dates { margin: 18px 0 0; border: 1px solid var(--rule); border-radius: 9px; padding: 10px 12px 12px; min-width: 0; }
+.custom-dates legend { color: var(--ink); font-size: 14px; font-weight: 600; padding-inline: 5px; }
+.custom-date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.custom-date-fields label { display: grid; gap: 5px; color: var(--sub); font-size: 13px; font-weight: 600; min-width: 0; }
+.custom-date-fields input { color: var(--ink); background: var(--paper); border: 1px solid var(--field); border-radius: 8px; min-height: 44px; padding: 6px 10px; font: inherit; width: 100%; min-width: 0; }
+.custom-date-fields input[aria-invalid="true"] { border-color: var(--warn); }
+.custom-dates p { font-size: 13px; margin-top: 6px; }
+.custom-dates .range-error { color: var(--warn); font-weight: 600; }
+.custom-day-count { font-size: 13px; color: var(--sub); }
+.date-modal .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 620px) {
+  .custom-dates { margin-top: 12px; padding: 8px; }
+  .custom-date-fields { gap: 8px; }
+  .custom-date-fields input { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-width: 365px) {
+  .custom-date-fields { grid-template-columns: 1fr; }
+}
