@@ -3,11 +3,13 @@ import { ArrowLeft, Download } from 'lucide-react'
 import firstKey from '../assets/key-first.svg'
 import secondKey from '../assets/key-second.svg'
 import { formatDate, names, rangeLabel, rolling, type City, type Day } from '../lib/data'
+import { DateInspector, type Inspection } from './DateInspector'
 import './chart.css'
 
 type Pair = { a: City; b: City; rows: Day[] }
-type ComparisonProps = Pair & { onTable: () => void; onExport: () => void; onDifference: () => void }
-type DifferenceProps = Pair & { onTable: () => void; onBack: () => void }
+type Smoothing = { rollingWindow: number; onRollingChange: (window: number) => void }
+type ComparisonProps = Pair & Inspection & Smoothing & { onTable: () => void; onExport: () => void; onDifference: () => void }
+type DifferenceProps = Pair & Inspection & { onTable: () => void; onBack: () => void }
 type Value = number | null
 type Series = { values: Value[]; color: string; secondary?: boolean }
 
@@ -41,9 +43,11 @@ function linePath(values: Value[], x: (index: number) => number, y: (value: numb
     `${values[i - 1] == null ? 'M' : 'L'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join('')
 }
 
-function TemperaturePlot({ a, b, rows, difference = false }: Pair & { difference?: boolean }) {
-  const [period, setPeriod] = useState(0)
-  const [index, setIndex] = useState<number | null>(null)
+function TemperaturePlot({ a, b, rows, difference = false, selectedDate, onDateChange,
+  rollingWindow: period = 0, onRollingChange }: Pair & Inspection & Partial<Smoothing> & { difference?: boolean }) {
+  const located = rows.findIndex(row => row.date === selectedDate)
+  const index = located < 0 ? null : located
+  const selectIndex = (i: number) => onDateChange(rows[i].date)
   const plot = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(1280)
   useLayoutEffect(() => {
@@ -90,7 +94,7 @@ function TemperaturePlot({ a, b, rows, difference = false }: Pair & { difference
   function inspect(event: PointerEvent<HTMLDivElement>) {
     const offset = event.clientX - event.currentTarget.getBoundingClientRect().left
     const fraction = Math.min(1, Math.max(0, (offset - firstX) / (lastX - firstX)))
-    setIndex(Math.round(fraction * last))
+    selectIndex(Math.round(fraction * last))
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -101,7 +105,7 @@ function TemperaturePlot({ a, b, rows, difference = false }: Pair & { difference
     const next = targets[event.key]
     if (next === undefined) return
     event.preventDefault()
-    setIndex(Math.max(0, Math.min(last, next)))
+    selectIndex(Math.max(0, Math.min(last, next)))
   }
 
   const legend = period ? `${period}-day average` : 'Daily temperature'
@@ -115,7 +119,7 @@ function TemperaturePlot({ a, b, rows, difference = false }: Pair & { difference
       aria-valuemin={1} aria-valuemax={last + 1} aria-valuenow={day + 1}
       aria-valuetext={`${date}, ${description}`}
       onPointerMove={inspect} onPointerDown={inspect} onKeyDown={navigate}
-      onFocus={() => setIndex(i => i ?? 0)}>
+      onFocus={() => { if (index === null) selectIndex(0) }}>
       <svg aria-hidden="true" width="100%" height={difference ? 379 : 278}>
         {Array.from({ length: (high - low) / step + 1 }, (_, i) => {
           const tick = low + i * step
@@ -147,24 +151,27 @@ function TemperaturePlot({ a, b, rows, difference = false }: Pair & { difference
     </div>
     {difference ? <div className="difference-note">
       <span>A gap means that at least one of the two cities has no reading for that day.</span>
+      <DateInspector rows={rows} selectedDate={selectedDate} onDateChange={onDateChange} />
       {index !== null && <strong>{date} · {firstValue}</strong>}
     </div> : <div className="chart-controls">
       <div className="chart-averages" role="group" aria-label="Rolling average">
         <span>Rolling average</span>
         {[0, 7, 14, 30].map(n => <button key={n} type="button" aria-pressed={period === n}
-          disabled={n > rows.length} onClick={() => setPeriod(n)}>{n ? `${n} days` : 'Off'}</button>)}
+          disabled={n > rows.length} onClick={() => onRollingChange?.(n)}>{n ? `${n} days` : 'Off'}</button>)}
       </div>
-      {index === null ? <p className="chart-guidance">{guidance}</p> :
-        <div className="chart-readout">
-          <span>{date}{period > 0 && <small>{legend}</small>}</span>
+      <div className="chart-readout">
+        <div className="chart-date"><DateInspector rows={rows} selectedDate={selectedDate} onDateChange={onDateChange} />
+          {period > 0 && <small>{legend}</small>}</div>
+        {index === null ? <p className="chart-guidance">{guidance}</p> : <>
           <span className="reading first-reading">{names[a]} <b>{firstValue}</b></span>
           <span className="reading second-reading">{names[b]} <b>{secondValue}</b></span>
-        </div>}
+        </>}
+      </div>
     </div>}
   </>
 }
 
-export default function ComparisonChart({ a, b, rows, onTable, onExport, onDifference }: ComparisonProps) {
+export default function ComparisonChart({ a, b, rows, onTable, onExport, onDifference, ...inspection }: ComparisonProps) {
   const range = rangeLabel(rows)
   return <section className="panel comparison-chart" aria-label="Temperature comparison">
     <div className="chart-header">
@@ -184,11 +191,11 @@ export default function ComparisonChart({ a, b, rows, onTable, onExport, onDiffe
         </button>
       </div>
     </div>
-    <TemperaturePlot key={range} a={a} b={b} rows={rows} />
+    <TemperaturePlot a={a} b={b} rows={rows} {...inspection} />
   </section>
 }
 
-export function DifferenceChart({ a, b, rows, onTable, onBack }: DifferenceProps) {
+export function DifferenceChart({ a, b, rows, onTable, onBack, ...inspection }: DifferenceProps) {
   const range = rangeLabel(rows)
   return <section className="panel difference-chart" aria-label="Temperature difference">
     <div className="chart-header">
@@ -204,6 +211,6 @@ export function DifferenceChart({ a, b, rows, onTable, onBack }: DifferenceProps
       <strong>{names[a]}</strong> − <strong>{names[b]}</strong>
       <span>Positive values mean the first city was warmer.</span>
     </div>
-    <TemperaturePlot key={range} a={a} b={b} rows={rows} difference />
+    <TemperaturePlot a={a} b={b} rows={rows} difference {...inspection} />
   </section>
 }

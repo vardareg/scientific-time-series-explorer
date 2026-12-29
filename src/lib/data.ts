@@ -21,12 +21,31 @@ export const months = [
 export const seasons = ['Full year', 'Winter', 'Spring', 'Summer', 'Autumn'] as const
 export const shortcuts = [...seasons, 'December'] as const
 export type Period = typeof months[number] | typeof seasons[number]
+export type CustomRange = { start: string; end: string }
+export type DateRange = Period | CustomRange
+
+const availableDates = new Set(days.map(row => row.date))
+export function validateCustomRange({ start, end }: CustomRange): string | null {
+  if (!start || !end) return 'Enter both dates.'
+  if (!availableDates.has(start) || !availableDates.has(end)) return 'Choose dates within 2025.'
+  if (start > end) return 'Start date must be on or before end date.'
+  return null
+}
+
+export function sameRange(a: DateRange, b: DateRange) {
+  return typeof a === 'string' || typeof b === 'string' ? a === b : a.start === b.start && a.end === b.end
+}
 
 // The single-year dataset starts in January. December has its own shortcut.
 const bounds: Record<typeof seasons[number], [number, number]> = {
   'Full year': [1, 12], Winter: [1, 2], Spring: [3, 5], Summer: [6, 8], Autumn: [9, 11],
 }
-export function periodRows(period: Period) {
+export function periodRows(period: DateRange) {
+  if (typeof period !== 'string') {
+    const error = validateCustomRange(period)
+    if (error) throw new RangeError(error)
+    return days.filter(row => row.date >= period.start && row.date <= period.end)
+  }
   const month = months.findIndex(name => name === period) + 1
   const [from, to] = month ? [month, month] : bounds[period as keyof typeof bounds]
   return days.filter(({ date }) => {
@@ -42,7 +61,12 @@ export function formatDate(iso: string) {
 }
 
 export function rangeLabel(rows: Day[]) {
+  if (rows.length === 1) return formatDate(rows[0].date)
   return formatDate(rows[0].date).slice(0, -5) + ' – ' + formatDate(rows[rows.length - 1].date)
+}
+
+export function rangeDescription(range: DateRange) {
+  return (typeof range === 'string' ? '' : 'Custom · ') + rangeLabel(periodRows(range))
 }
 
 export function mean(values: (number | null)[]) {

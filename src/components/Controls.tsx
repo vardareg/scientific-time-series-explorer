@@ -1,35 +1,58 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Calendar as IconCalendar, Check as IconCheck, ChevronDown as IconChevronDown, RefreshCw as IconRefreshCw } from 'lucide-react'
-import { cities, days, mean, months, names, periodRows, rangeLabel, regions, seasons, shortcuts, type City, type Period } from '../lib/data'
+import { cities, days, mean, months, names, periodRows, rangeDescription, regions, sameRange, seasons, shortcuts, validateCustomRange, type City, type Period, type DateRange, type CustomRange } from '../lib/data'
 import { Close, Modal } from './Modal'
 import './controls.css'
 
 export type Pair = [City | null, City | null]
 type Selection = { pair: Pair, setPair: (p: Pair) => void }
-type Dates = { period: Period, setPeriod: (p: Period) => void }
+type Dates = { period: DateRange, setPeriod: (p: DateRange) => void }
 type Slot = 0 | 1
 
 function DatePicker({ period, setPeriod, close }: Dates & { close: () => void }) {
   const [draft, setDraft] = useState(period)
+  const isCustom = typeof draft !== 'string'
+  const presetRows = typeof draft === 'string' ? periodRows(draft) : null
+  const custom = typeof draft === 'string'
+    ? { start: presetRows![0].date, end: presetRows![presetRows!.length - 1].date }
+    : draft
+  const error = typeof draft === 'string' ? null : validateCustomRange(draft)
+  const updateCustom = (field: keyof CustomRange, value: string) => setDraft({ ...custom, [field]: value })
+  const changed = !sameRange(draft, period)
   const option = (p: Period, month = false) =>
     <button key={p} aria-pressed={draft === p} onClick={() => setDraft(p)}>
-      {p}{month && <small>1 – {periodRows(p).length} {p.slice(0, 3)}</small>}
+      {p === 'Winter' ? 'Winter (Jan–Feb)' : p}{month && <small>1 – {periodRows(p).length} {p.slice(0, 3)}</small>}
     </button>
   return <Modal label="Date range" className="date-modal" onDismiss={close}>
     <h2>Date range</h2>
     <Close onClick={close} />
-    <p>Choose a complete month, a season or the full year.</p>
+    <p>Choose custom dates, a complete month, a season or the full year.</p>
+    <fieldset className="custom-dates">
+      <legend>Custom dates</legend>
+      <div className="custom-date-fields">
+        {(['start', 'end'] as const).map(field => <label key={field}>
+          <span>{field === 'start' ? 'Start date' : 'End date'}</span>
+          <input type="date" min={days[0].date} max={days[days.length - 1].date} value={custom[field]}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'range-help range-error' : 'range-help'}
+            onChange={event => updateCustom(field, event.target.value)} />
+        </label>)}
+      </div>
+      <p id="range-help">Both dates are inclusive and must be in 2025.</p>
+      {error && <p id="range-error" className="range-error" role="alert">{error}</p>}
+    </fieldset>
     <h3>Month  /  2025</h3>
     <div className="date-grid">{months.map(p => option(p, true))}</div>
     <h3>Quick ranges</h3>
     <div className="date-grid seasons">{seasons.map(p => option(p))}</div>
     <div role="status" className="draft">
-      <IconCalendar size={20} aria-hidden />{rangeLabel(periodRows(draft))}
-      {draft !== period && <small>Date changes not applied</small>}
+      <IconCalendar size={20} aria-hidden />{error ? 'Choose a valid custom date range.' : rangeDescription(draft)}
+      {!error && isCustom && <span className="custom-day-count">{periodRows(draft).length} {periodRows(draft).length === 1 ? 'day' : 'days'}</span>}
+      {changed && <small>Date changes not applied</small>}
     </div>
     <div className="modal-actions">
       <button className="btn" onClick={close}>Cancel</button>
-      <button className="btn primary" onClick={() => { setPeriod(draft); close() }}>
+      <button className="btn primary" disabled={!!error} onClick={() => { if (!error) { setPeriod(draft); close() } }}>
         <IconCheck size={18} aria-hidden />Apply dates
       </button>
     </div>
@@ -71,7 +94,7 @@ export function Toolbar({ pair, setPair, period, setPeriod }: Selection & Dates)
       <div className="city-slot date-slot">
         <span id="range">Date range</span>
         <button className="select-btn" aria-haspopup="dialog" aria-labelledby="range applied" onClick={() => setEditing(true)}>
-          <IconCalendar size={20} aria-hidden /><span id="applied">{rangeLabel(periodRows(period))}</span>
+          <IconCalendar size={20} aria-hidden /><span id="applied">{rangeDescription(period)}</span>
           <IconChevronDown size={20} aria-hidden />
         </button>
       </div>
@@ -79,7 +102,7 @@ export function Toolbar({ pair, setPair, period, setPeriod }: Selection & Dates)
     </div>
     <div className="shortcuts" role="group" aria-label="Quick ranges">
       <span>Quick ranges</span>
-      {shortcuts.map(p => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p}</button>)}
+      {shortcuts.map(p => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p === 'Winter' ? 'Winter (Jan–Feb)' : p}</button>)}
     </div>
     {slot && <Modal className="city-modal" anchor={slot.anchor} label={'City ' + (slot.index + 1)} onDismiss={() => setSlot(null)}>
       <h2>City {slot.index + 1}</h2>

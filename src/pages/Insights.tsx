@@ -109,7 +109,7 @@ const views = [
   {
     title: 'Calendar heatmap',
     headings: shortMonths,
-    note: 'Each stripe is a day. Blue is below 12 °C and orange is 12 °C or higher. Dark gaps mark missing data.',
+    note: 'Each stripe is a day. Blue is below 12 °C and orange is 12 °C or higher. Hatched stripes and counts mark missing data.',
     width: 915,
   },
   {
@@ -153,18 +153,20 @@ function AnalysisCells({ profile, view }: { profile: Profile, view: View }) {
         </span></td>
       })
     case 'Calendar heatmap':
-      return calendar.map((month, i) => (
-        <td key={i}>
-          <div className="calendar-bars" role="img" aria-label={`${month.filter(d => d.temperaturesC[city] !== null).length} of ${month.length} days available`}>
+      return calendar.map((month, i) => {
+        const gaps = month.filter(d => d.temperaturesC[city] === null).length
+        return <td key={i}>
+          <div className="calendar-bars" role="img" aria-label={`${month.length - gaps} of ${month.length} days available; ${gaps} missing`}>
             {month.map(({ date, temperaturesC }) => {
               const v = temperaturesC[city]
-              const color = v === null ? '#152535' : tint(v < 12 ? 'blue' : 'orange', 34 + Math.abs(v - 12) * 3)
-              return <span key={date} style={{ background: color }}
+              const color = v === null ? undefined : tint(v < 12 ? 'blue' : 'orange', 34 + Math.abs(v - 12) * 3)
+              return <span key={date} className={v === null ? 'missing-stripe' : undefined} style={{ background: color }}
                 title={`${names[city]}, ${formatDate(date)} · ${v === null ? 'Unavailable' : v.toFixed(1) + ' °C'}`} />
             })}
           </div>
+          {gaps > 0 && <span className="heatmap-missing">{gaps} missing</span>}
         </td>
-      ))
+      })
   }
 }
 
