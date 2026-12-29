@@ -161,3 +161,6 @@ dialog p { margin-top: 6px; color: var(--sub); }
   .topbar nav a[aria-current]::after { left: 3px; right: 3px; }
   .theme button { width: 42px; height: 42px; }
 }
+
+.date-inspector { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; font-size: 13px; color: var(--sub); font-weight: 600; }
+.date-inspector input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--field); border-radius: 8px; min-height: 36px; padding: 4px 8px; max-width: 100%; }

@@ -26,11 +26,13 @@ Open the local URL printed by Vite. The repository includes the dataset, so you 
 | **Cities** | Review each city's annual range, monthly trend, and data coverage. Start a comparison from any city profile. |
 | **About** | Inspect the simulation parameters and the dates of missing readings for each city. |
 
+The dataset covers a single calendar year: **Winter (Jan–Feb)** selects January and February, with December available separately.
+
 ### Example — how a gap affects a rolling average
 
 Compare **Ankara** and **Erzurum** in **January**. Erzurum has no readings from January 10 through 12. Switch to the **7-day** average and inspect January 18 and 19. The line resumes on January 19, when the window first contains seven consecutive readings after the gap.
 
-To inspect a date, hover over the chart, tap it, or focus it and use the arrow keys. **View daily values** opens a table of the underlying readings. **Download CSV** lets you preview and export the selected period, with one row per date and one column per city.
+To inspect a date, hover over the chart, tap it, focus it and use the arrow keys, or use **Inspect day**. The selected date follows you between the chart, daily values table and difference view. The table shows availability counts and links to the first missing date. **Download CSV** previews coverage and exports the raw selected period, with one row per date and one column per city. Exported filenames begin with `simulated_` to preserve the dataset context.
 
 ## How to interpret the results
 

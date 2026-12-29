@@ -187,3 +187,16 @@
 @media (max-width: 620px) {
   .comparison-chart, .difference-chart { padding: 0 12px; }
 }
+
+.chart-date { flex: 1 0 auto; }
+.chart-date .date-inspector { flex-direction: column; align-items: flex-start; gap: 1px; }
+.chart-date input { width: 142px; }
+.chart-readout { flex-wrap: wrap; }
+.chart-readout .chart-guidance { flex: 1; min-height: 0; }
+.difference-note .date-inspector { margin-left: auto; }
+@container (max-width: 640px) {
+  .chart-date { flex: 0 0 100%; }
+  .chart-date .date-inspector { flex-direction: row; align-items: center; justify-content: center; width: 100%; }
+  .chart-readout .chart-guidance { flex: 0 0 100%; }
+  .difference-note .date-inspector { margin-left: 0; }
+}

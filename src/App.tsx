@@ -45,6 +45,8 @@ export function App() {
   const [path, setPath] = useState(route)
   const [pair, setPair] = useState<Pair>([null, null])
   const [period, setPeriod] = useState<Period>('Full year')
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [rollingWindow, setRollingWindow] = useState(0)
   const [a, b] = pair
   const rows = periodRows(period)
 
@@ -67,7 +69,23 @@ export function App() {
     if (title instanceof HTMLElement && location.hash) title.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [path])
+  function changePair(next: Pair) {
+    setPair(next)
+    if (!next[0] && !next[1]) {
+      setSelectedDate(null)
+      setRollingWindow(0)
+    }
+  }
+  function changePeriod(next: Period) {
+    const nextRows = periodRows(next)
+    setPeriod(next)
+    setSelectedDate(date => nextRows.some(row => row.date === date) ? date : null)
+    setRollingWindow(window => window > nextRows.length ? 0 : window)
+  }
+  const inspection = { selectedDate, onDateChange: setSelectedDate }
   function startWith(city: City) {
+    setSelectedDate(null)
+    setRollingWindow(0)
     setPair([city, null])
     compare()
   }
@@ -77,18 +95,19 @@ export function App() {
     if (path === 'about') return <About />
     if (a && b) {
       if (path === 'daily' || path === 'export') return <Records key={path} a={a} b={b} rows={rows}
-        exporting={path === 'export'} onBack={compare} onPreview={preview} />
+        exporting={path === 'export'} onBack={compare} onPreview={preview} {...inspection} />
       if (path === 'difference') return <>
         <PageTitle title="Daily difference" subtitle="Subtract the second city’s temperature from the first for each day." />
-        <DifferenceChart a={a} b={b} rows={rows} onBack={compare} onTable={table} />
+        <DifferenceChart a={a} b={b} rows={rows} onBack={compare} onTable={table} {...inspection} />
       </>
     }
     return <>
       <PageTitle title="Compare cities" subtitle="Explore daily temperatures for two cities over the same period." />
-      <Toolbar pair={pair} setPair={setPair} period={period} setPeriod={setPeriod} />
+      <Toolbar pair={pair} setPair={changePair} period={period} setPeriod={changePeriod} />
       {a && b
-        ? <ComparisonChart a={a} b={b} rows={rows} onTable={table} onExport={preview} onDifference={difference} />
-        : <CityBrowser pair={pair} setPair={setPair} />}
+        ? <ComparisonChart a={a} b={b} rows={rows} onTable={table} onExport={preview} onDifference={difference}
+          rollingWindow={rollingWindow} onRollingChange={setRollingWindow} {...inspection} />
+        : <CityBrowser pair={pair} setPair={changePair} />}
     </>
   }
   return <>

@@ -13,7 +13,7 @@ function DatePicker({ period, setPeriod, close }: Dates & { close: () => void })
   const [draft, setDraft] = useState(period)
   const option = (p: Period, month = false) =>
     <button key={p} aria-pressed={draft === p} onClick={() => setDraft(p)}>
-      {p}{month && <small>1 – {periodRows(p).length} {p.slice(0, 3)}</small>}
+      {p === 'Winter' ? 'Winter (Jan–Feb)' : p}{month && <small>1 – {periodRows(p).length} {p.slice(0, 3)}</small>}
     </button>
   return <Modal label="Date range" className="date-modal" onDismiss={close}>
     <h2>Date range</h2>
@@ -79,7 +79,7 @@ export function Toolbar({ pair, setPair, period, setPeriod }: Selection & Dates)
     </div>
     <div className="shortcuts" role="group" aria-label="Quick ranges">
       <span>Quick ranges</span>
-      {shortcuts.map(p => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p}</button>)}
+      {shortcuts.map(p => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p === 'Winter' ? 'Winter (Jan–Feb)' : p}</button>)}
     </div>
     {slot && <Modal className="city-modal" anchor={slot.anchor} label={'City ' + (slot.index + 1)} onDismiss={() => setSlot(null)}>
       <h2>City {slot.index + 1}</h2>
