@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { PageTitle } from '../components/PageTitle'
+import { DateField } from '../components/DateField'
 import { type City, cities, names, regions, days, metadata, formatDate, mean, monthly, months, periodRows } from '../lib/data'
 import './insights.css'
 
@@ -175,8 +176,8 @@ function HeatmapReadings() {
   const day = days.find(row => row.date === date)
   return (
     <div className="heatmap-readings">
-      <label>Inspect day <input type="date" value={date} min={days[0].date} max={days[days.length - 1].date}
-        onChange={e => setDate(e.target.value)} /></label>
+      <DateField label="Inspect day" className="heatmap-date" value={date}
+        min={days[0].date} max={days[days.length - 1].date} onChange={setDate} />
       <output>
         {day ? cities.map(city => {
           const v = day.temperaturesC[city]

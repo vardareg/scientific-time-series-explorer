@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Calendar as IconCalendar, Check as IconCheck, ChevronDown as IconChevronDown, RefreshCw as IconRefreshCw } from 'lucide-react'
 import { cities, days, mean, months, names, periodRows, rangeDescription, regions, sameRange, seasons, shortcuts, validateCustomRange, type City, type Period, type DateRange, type CustomRange } from '../lib/data'
 import { Close, Modal } from './Modal'
+import { DateField } from './DateField'
 import './controls.css'
 
 export type Pair = [City | null, City | null]
@@ -30,15 +31,13 @@ function DatePicker({ period, setPeriod, close }: Dates & { close: () => void })
     <fieldset className="custom-dates">
       <legend>Custom dates</legend>
       <div className="custom-date-fields">
-        {(['start', 'end'] as const).map(field => <label key={field}>
-          <span>{field === 'start' ? 'Start date' : 'End date'}</span>
-          <input type="date" min={days[0].date} max={days[days.length - 1].date} value={custom[field]}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'range-help range-error' : 'range-help'}
-            onChange={event => updateCustom(field, event.target.value)} />
-        </label>)}
+        {(['start', 'end'] as const).map(field => <DateField key={field}
+          label={field === 'start' ? 'Start date' : 'End date'}
+          min={days[0].date} max={days[days.length - 1].date} value={custom[field]}
+          invalid={!!error} describedBy={error ? 'range-help range-error' : 'range-help'}
+          showLocalError={false} onChange={date => updateCustom(field, date)} />)}
       </div>
-      <p id="range-help">Both dates are inclusive and must be in 2025.</p>
+      <p id="range-help">Both dates are inclusive and must be in 2025. DD/MM/YYYY.</p>
       {error && <p id="range-error" className="range-error" role="alert">{error}</p>}
     </fieldset>
     <h3>Month  /  2025</h3>

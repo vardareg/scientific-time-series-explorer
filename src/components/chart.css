@@ -200,3 +200,10 @@
   .chart-readout .chart-guidance { flex: 0 0 100%; }
   .difference-note .date-inspector { margin-left: 0; }
 }
+
+.chart-date .date-inspector { display: flex; gap: 5px; }
+.chart-date .date-field-input input { width: 112px; min-height: 36px; }
+.chart-date .date-field-calendar { flex-basis: 34px; }
+@container (max-width: 640px) {
+  .chart-date .date-inspector { gap: 7px; }
+}

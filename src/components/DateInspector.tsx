@@ -1,18 +1,16 @@
 import type { Day } from '../lib/data'
+import { DateField } from './DateField'
 
 export type Inspection = {
   selectedDate: string | null
   onDateChange: (date: string | null) => void
 }
 
-// All date values are ISO calendar labels, not timezone-dependent instants.
+// Inspection uses the same calendar labels in all views and never applies invalid input.
 export function DateInspector({ rows, selectedDate, onDateChange }: Inspection & { rows: Day[] }) {
-  return <label className="date-inspector">
-    <span>Inspect day</span>
-    <input type="date" value={selectedDate ?? ''} min={rows[0].date} max={rows[rows.length - 1].date}
-      onChange={event => {
-        const date = event.target.value
-        if (!date || rows.some(row => row.date === date)) onDateChange(date || null)
-      }} />
-  </label>
+  return <DateField label="Inspect day" className="date-inspector" value={selectedDate ?? ''}
+    min={rows[0].date} max={rows[rows.length - 1].date}
+    onChange={date => {
+      if (!date || rows.some(row => row.date === date)) onDateChange(date || null)
+    }} />
 }
