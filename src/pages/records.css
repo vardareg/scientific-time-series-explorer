@@ -1,0 +1,40 @@
+.records { padding: 19px 23px 22px; min-height: 610px; }
+.records-head { display: flex; gap: 24px; margin: 0 6px 24px 4px; align-items: center; }
+.records-head h2 { margin-right: auto; font-size: 21px; }
+.records-head .btn { min-width: 158px; }
+.records-head .primary { min-width: 170px; }
+.records-scroll { max-height: 452px; overflow: auto; border-radius: 8px; }
+.records table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; font-variant-numeric: tabular-nums; }
+.records thead { position: sticky; top: 0; background: var(--soft); }
+.records thead th { font-weight: 600; padding: 0 8px 0 24px; height: 50px; }
+:root[data-theme="dark"] .records th img { filter: brightness(1.95) saturate(.68); }
+.records thead img { vertical-align: middle; margin-right: 14px; }
+.records thead th:first-child { width: 37%; border-radius: 8px 0 0 8px; }
+.records thead th:last-child { border-radius: 0 8px 8px 0; }
+.records tbody :is(td,th) { padding: 0 8px 0 82px; height: 44px; font-weight: 500; border-bottom: 1px solid var(--rule); }
+.records tr th:first-child { color: var(--sub); font-weight: 500; padding-left: 24px; }
+.records tbody tr:hover { background: var(--bg); }
+.records td span { color: var(--warn); }
+.records p { margin: 25px 8px 0; font-size: 15px; color: var(--sub); font-weight: 500; }
+.records .file-name { font-weight: 400; margin-top: 32px; color: var(--muted); overflow-wrap: anywhere; }
+.export-modal { width: 592px; padding: 31px; }
+.export-modal > span { display: grid; place-items: center; background: var(--accent); color: var(--main); width: 44px; height: 44px; border-radius: 50%; }
+.export-modal h2 { margin: 18px 0 13px; }
+.export-modal p { margin-top: 20px; line-height: 1.6; }
+.export-modal .modal-actions { margin-top: 40px; }
+@media (max-width: 820px) {
+  .records { padding: 18px 12px; min-height: 0; }
+  .records-head { flex-wrap: wrap; margin: 0 0 16px; gap: 10px; }
+  .records-head h2 { width: 100%; }
+  .records-head .btn { flex: 1; min-width: 0; padding-inline: 6px; gap: 4px; }
+  .records thead img { display: block; margin: 0 0 2px; }
+  .records table { font-size: 14px; }
+  .records thead th, .records tbody :is(td,th), .records tr th:first-child { padding: 6px 2px; }
+  .records thead th:first-child { width: 36%; }
+  .records p { margin: 16px 0 0; font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .records table, .records-head .btn { font-size: 12px; }
+  .records .btn svg { display: none; }
+  .export-modal { padding: 20px; }
+}

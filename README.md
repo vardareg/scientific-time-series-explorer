@@ -1,0 +1,55 @@
+# Scientific Time-Series Explorer
+
+Compare daily temperatures across six cities in Türkiye and see how missing readings affect trends, averages, and correlations. The explorer uses **simulated data for 2025** covering Ankara, Antalya, Erzurum, İstanbul, İzmir, and Van.
+
+Built with React, TypeScript, and Vite. All calculations run in the browser.
+
+## Quick start
+
+Install Node.js 24 or later and npm, then run the following commands.
+
+```sh
+git clone https://github.com/vardareg/scientific-time-series-explorer.git
+cd scientific-time-series-explorer
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The repository includes the dataset, so you can start exploring without an API key or database.
+
+## Explore the data
+
+| View | Capabilities |
+| --- | --- |
+| **Compare** | Plot two cities on a shared time axis, inspect daily differences, and switch between raw values and 7-, 14-, or 30-day rolling averages. |
+| **Analytics** | Explore annual statistics, monthly means, temperature distributions, a calendar heatmap, and pairwise correlations. |
+| **Cities** | Review each city's annual range, monthly trend, and data coverage. Start a comparison from any city profile. |
+| **About** | Inspect the simulation parameters and the dates of missing readings for each city. |
+
+### Example — how a gap affects a rolling average
+
+Compare **Ankara** and **Erzurum** in **January**. Erzurum has no readings from January 10 through 12. Switch to the **7-day** average and inspect January 18 and 19. The line resumes on January 19, when the window first contains seven consecutive readings after the gap.
+
+To inspect a date, hover over the chart, tap it, or focus it and use the arrow keys. **View daily values** opens a table of the underlying readings. **Download CSV** lets you preview and export the selected period, with one row per date and one column per city.
+
+## How to interpret the results
+
+The [dataset](src/data/temperatures.json) contains 2,182 readings across 365 days. A seasonal model with a fixed random seed generates daily mean temperatures in °C. The series share a seasonal cycle, which can produce strong correlations. The simulated values are intended for teaching and cannot establish local climate patterns.
+
+- **Daily difference** is City 1 minus City 2. Swapping the cities reverses the sign.
+- **Missing readings** appear as gaps in charts, `Unavailable` in tables, and empty fields in CSV exports. A measured value of 0 °C counts toward averages.
+- **Monthly and annual means** use the available readings for each city. Pearson correlations use only dates with readings for both cities.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Check application and test types. |
+| `npm test` | Verify calendar ranges, missing values, rolling averages, and CSV output. |
+| `npm run test:e2e` | Run Playwright workflows and automated accessibility checks in desktop and mobile Chromium. |
+| `npm run build` | Type-check the project and generate a production build in `dist/`. |
+| `npm run preview` | Serve the production build locally. |
+
+Run `npx playwright install chromium` once before the first browser test.
+
+The [data utilities](src/lib/data.ts) handle date ranges, aggregation, and CSV serialization. The [comparison charts](src/components/ComparisonChart.tsx) render the selected series, while the [analytics views](src/pages/Insights.tsx) calculate statistics across the full year.

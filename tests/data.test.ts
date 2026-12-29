@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { cities, csv, days, formatDate, mean, metadata, monthly, months, periodRows, rangeLabel, rolling, shortcuts } from '../src/lib/data.ts'
+
+test('2025 is continuous and only documented observations are missing', () => {
+  assert.equal(days.length, 365)
+  days.forEach((day, i) => assert.equal(day.date, new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10)))
+  for (const city of cities) {
+    assert.deepEqual(days.filter(d => d.temperaturesC[city] === null).map(d => d.date), metadata.knownGaps[city])
+    assert.ok(monthly(city).every(Number.isFinite))
+  }
+  assert.deepEqual(cities.map(c => mean(days.map(d => d.temperaturesC[c])).toFixed(1)), ['17.9','10.9','15.0','19.1','6.1','8.9'])
+})
+
+test('inclusive months and seasons use calendar dates independent of timezone', () => {
+  assert.deepEqual(months.flatMap(periodRows), days)
+  assert.deepEqual(shortcuts.slice(1).flatMap(periodRows), days)
+  assert.equal(rangeLabel(periodRows('Winter')), '1 Jan – 28 Feb 2025')
+  assert.equal(formatDate('2025-12-31'), '31 Dec 2025')
+})
+
+test('a rolling mean needs a complete window after every gap and zero is a value', () => {
+  assert.equal(mean([0, null, 2]), 1)
+  assert.deepEqual(rolling([1, 2, 0, null, 3, 0, 6], 3), [null, null, 1, null, null, null, 3])
+  assert.throws(() => rolling([], 0))
+})
+
+test('studio observations and the exported values agree', () => {
+  const { izmir, ankara } = periodRows('June')[14].temperaturesC
+  assert.deepEqual([izmir, ankara], [25.6, 20.7])
+  assert.equal(periodRows('November').filter(d => d.temperaturesC.istanbul !== null).length, 28)
+  const lines = csv(periodRows('Summer'), 'antalya', 'van').trimEnd().split('\r\n')
+  assert.equal(lines.length, 93)
+  assert.equal(lines[1], '2025-06-01,27.6,16.3')
+  assert.deepEqual(lines.filter(l => l.endsWith(',')).map(l => l.slice(0, 10)), metadata.knownGaps.van)
+})
