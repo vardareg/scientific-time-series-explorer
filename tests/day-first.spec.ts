@@ -104,3 +104,57 @@ test('heatmap day control is day-first, with accessible calendar and recoverable
   await expect(calendar).toBeHidden()
   await expect(input).toHaveValue('03/01/2025')
 })
+
+
+test('Escape dismisses only the nested calendar and keeps unapplied range edits', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: /^Ankara/ }).click()
+  await page.getByRole('button', { name: /^Erzurum/ }).click()
+  await page.getByRole('button', { name: 'Summer', exact: true }).click()
+  const applied = page.locator('#applied')
+  const rangeButton = page.getByRole('button', { name: /^Date range/ })
+  const range = page.getByRole('dialog', { name: 'Date range' })
+  const start = range.getByLabel('Start date', { exact: true })
+  const end = range.getByLabel('End date', { exact: true })
+
+  async function editDraft() {
+    await rangeButton.click()
+    await start.fill('03/01/2025')
+    await end.fill('04/03/2025')
+    await expect(range).toContainText('Date changes not applied')
+    await expect(applied).toHaveText('1 Jun – 31 Aug 2025')
+  }
+  async function escapeCalendar(label: string) {
+    const button = range.getByRole('button', { name: 'Open calendar for ' + label })
+    await button.click()
+    const calendar = page.getByRole('dialog', { name: 'Calendar: ' + label })
+    await expect(calendar).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(calendar).toBeHidden()
+    await expect(range).toBeVisible()
+    await expect(start).toHaveValue('03/01/2025')
+    await expect(end).toHaveValue('04/03/2025')
+    await expect(range).toContainText('Date changes not applied')
+    await expect(button).toBeFocused()
+    await expect(applied).toHaveText('1 Jun – 31 Aug 2025')
+  }
+
+  await editDraft()
+  await escapeCalendar('Start date')
+  await escapeCalendar('End date')
+  await page.keyboard.press('Escape')
+  await expect(range).toBeHidden()
+  await expect(rangeButton).toBeFocused()
+  await expect(applied).toHaveText('1 Jun – 31 Aug 2025')
+  await rangeButton.click()
+  await expect(start).toHaveValue('01/06/2025')
+  await expect(end).toHaveValue('31/08/2025')
+  await range.getByRole('button', { name: 'Cancel' }).click()
+
+  await editDraft()
+  await escapeCalendar('End date')
+  await range.getByRole('button', { name: 'Apply dates' }).click()
+  await expect(range).toBeHidden()
+  await expect(applied).toHaveText('Custom · 3 Jan – 4 Mar 2025')
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuemax', '61')
+})
