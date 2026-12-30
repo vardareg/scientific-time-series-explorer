@@ -1,8 +1,16 @@
 # Scientific Time-Series Explorer
 
-Compare daily temperatures across six cities in Türkiye and see how missing readings affect trends, averages, and correlations. The explorer uses **simulated data for 2025** covering Ankara, Antalya, Erzurum, İstanbul, İzmir, and Van.
+Compare daily temperatures across six cities in Türkiye. Inspect a single day, smooth the curves with a rolling average or export the readings behind the chart.
 
-Built with React, TypeScript, and Vite. All calculations run in the browser.
+`React` `TypeScript` `Vite` `Playwright`
+
+![Two temperature curves compare İzmir and Ankara across 2025, with controls for date range, smoothing and CSV export](docs/images/compare.png)
+
+*İzmir and Ankara · Simulated daily means for 2025. The dataset also covers Antalya, Erzurum, İstanbul and Van.*
+
+## Try a missing reading
+
+Compare **Ankara** with **Erzurum** and select **January**. In Erzurum, 10–12 January have no observations. A **7-day** average stays blank through 18 January and resumes on 19 January, once seven consecutive readings are available. Download the CSV to see empty fields on the three missing days.
 
 ## Quick start
 
@@ -15,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The repository includes the dataset, so you can start exploring without an API key or database.
+Open the local URL printed by Vite. The dataset ships with the application and all calculations run in the browser.
 
 ## Explore the data
 
@@ -26,11 +34,9 @@ Open the local URL printed by Vite. The repository includes the dataset, so you 
 | **Cities** | Review each city's annual range, monthly trend, and data coverage. Start a comparison from any city profile. |
 | **About** | Inspect the simulation parameters and the dates of missing readings for each city. |
 
-All date controls display **DD/MM/YYYY** regardless of browser locale, with keyboard text entry and a calendar chooser. CSV dates remain ISO (YYYY-MM-DD). In **Date range**, enter any start and end date within 2025 to apply a custom inclusive range, or select a month, season or the full year. Changes remain pending until **Apply dates**; **Cancel** leaves the previous range. The dataset covers a single calendar year: **Winter (Jan–Feb)** selects January and February, with December available separately.
+All date controls display **DD/MM/YYYY** regardless of browser locale, with keyboard text entry and a calendar chooser. CSV dates remain ISO (YYYY-MM-DD). In **Date range**, enter any start and end date within 2025 to apply a custom inclusive range, or select a month, season or the full year. Select **Apply dates** to update the chart or **Cancel** to keep the previous range. **Winter (Jan–Feb)** covers January and February. December is available separately.
 
-### Example — how a gap affects a rolling average
-
-Compare **Ankara** and **Erzurum** in **January**. Erzurum has no readings from January 10 through 12. Switch to the **7-day** average and inspect January 18 and 19. The line resumes on January 19, when the window first contains seven consecutive readings after the gap.
+### Inspect and export a day
 
 To inspect a date, hover over the chart, tap it, focus it and use the arrow keys, or use **Inspect day**. The selected date follows you between the chart, daily values table and difference view. The table shows availability counts and links to the first missing date. **Download CSV** previews coverage and exports the raw selected period, with one row per date and one column per city. Exported filenames begin with `simulated_` to preserve the dataset context.
 
