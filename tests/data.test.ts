@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cities, csv, days, formatDate, mean, metadata, monthly, months, periodRows, rangeLabel, rolling, shortcuts, validateCustomRange, rangeDescription, sameRange } from '../src/lib/data.ts'
+import { cities, csv, days, formatDate, mean, metadata, monthly, months, periodRows, rangeLabel, rolling, shortcuts, validateCustomRange, rangeDescription, sameRange, displayDate, parseDisplayDate, dateInputError } from '../src/lib/data.ts'
 
 test('2025 is continuous and only documented observations are missing', () => {
   assert.equal(days.length, 365)
@@ -66,4 +66,16 @@ test('custom range validation rejects missing, reversed and invalid calendar dat
     assert.throws(() => periodRows(range), RangeError)
   }
   assert.equal(validateCustomRange({ start: '2025-12-31', end: '2025-12-31' }), null)
+})
+
+test('date controls parse and display day-first dates regardless of locale', () => {
+  assert.equal(displayDate('2025-01-03'), '03/01/2025')
+  assert.equal(displayDate('2025-03-04'), '04/03/2025')
+  assert.equal(parseDisplayDate('03/01/2025'), '2025-01-03')
+  assert.equal(parseDisplayDate('04/03/2025'), '2025-03-04')
+  assert.equal(dateInputError(parseDisplayDate('31/02/2025')), 'Enter a valid calendar date.')
+  assert.equal(dateInputError(parseDisplayDate('3/01/2025')), 'Use DD/MM/YYYY.')
+  assert.equal(dateInputError(parseDisplayDate('01/01/2024')), 'Choose dates within 2025.')
+  assert.equal(dateInputError('2025-03-04', '2025-03-03', '2025-03-05'), null)
+  assert.match(dateInputError('2025-01-03', '2025-03-03', '2025-03-05')!, /03\/03\/2025.*05\/03\/2025/)
 })

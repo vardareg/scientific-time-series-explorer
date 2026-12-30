@@ -288,3 +288,6 @@
 .analysis-table td > span.heatmap-missing {
   display: block; color: var(--warn); font-size: 11px; font-weight: 700; line-height: 15px;
 }
+
+.heatmap-date { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.heatmap-readings .date-field-input input { width: 112px; border: 0; background: transparent; min-height: 40px; padding: 6px 8px; }

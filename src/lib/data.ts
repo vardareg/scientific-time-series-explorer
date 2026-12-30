@@ -25,9 +25,32 @@ export type CustomRange = { start: string; end: string }
 export type DateRange = Period | CustomRange
 
 const availableDates = new Set(days.map(row => row.date))
+
+// The display format is deliberately independent of browser or OS locale.
+export function displayDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value
+}
+
+export function parseDisplayDate(value: string) {
+  const trimmed = value.trim()
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed)
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : trimmed
+}
+
+export function dateInputError(value: string, min = days[0].date, max = days[days.length - 1].date): string | null {
+  if (!value) return null
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Use DD/MM/YYYY.'
+  if (value.slice(0, 4) !== '2025') return 'Choose dates within 2025.'
+  if (!availableDates.has(value)) return 'Enter a valid calendar date.'
+  if (value < min || value > max) return `Choose a date between ${displayDate(min)} and ${displayDate(max)}.`
+  return null
+}
+
 export function validateCustomRange({ start, end }: CustomRange): string | null {
   if (!start || !end) return 'Enter both dates.'
-  if (!availableDates.has(start) || !availableDates.has(end)) return 'Choose dates within 2025.'
+  const error = dateInputError(start) || dateInputError(end)
+  if (error) return error
   if (start > end) return 'Start date must be on or before end date.'
   return null
 }

@@ -22,7 +22,13 @@ export function Modal({ label, className, onDismiss, anchor, children }: Props) 
       left: 'clamp(12px, ' + anchor.left + 'px, 100vw - 354px)',
       top: 'clamp(12px, ' + anchor.top + 'px, 100dvh - 464px)',
     } : undefined}
-    onCancel={event => { event.preventDefault(); onDismiss() }}
+    onCancel={event => {
+      if (event.target !== event.currentTarget) return
+      event.preventDefault()
+      // React's synthetic cancel event bubbles through nested dialogs.
+      event.stopPropagation()
+      onDismiss()
+    }}
     onClick={event => {
       if (event.target !== event.currentTarget) return
       const bounds = event.currentTarget.getBoundingClientRect()
